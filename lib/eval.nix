@@ -3,6 +3,7 @@
   modules,
   buildPlatform,
   hostPlatform ? "aarch64-linux",
+  overlays ? [ ],
   specialArgs ? { },
 }:
 let
@@ -15,7 +16,10 @@ let
       "${nixpkgs}/nixos/modules/misc/assertions.nix"
       {
         _module.args = {
-          pkgs = import nixpkgs { system = hostPlatform; };
+          pkgs = import nixpkgs {
+            system = hostPlatform;
+            inherit overlays;
+          };
           buildPackages = import nixpkgs { system = buildPlatform; };
         };
       }
