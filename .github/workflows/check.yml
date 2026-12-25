@@ -25,11 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-      - uses: Mic92/hestia@dfed9ced335d28978ba74e513939a10db1f71025 # v3.1.0
-        with:
-          read-only: ${{ github.event_name == 'pull_request' }}
+      - uses: Mic92/hestia@3810628b712e04690a9b526954d6036ed3240410 # v3.2.0
       - id: matrix
-        uses: Mic92/hestia/matrix@dfed9ced335d28978ba74e513939a10db1f71025 # v3.1.0
+        uses: Mic92/hestia/matrix@3810628b712e04690a9b526954d6036ed3240410 # v3.2.0
         with:
           flake: ".#checks.x86_64-linux"
           nix-eval-jobs: "nix run --inputs-from . nixpkgs#nix-eval-jobs --"
@@ -44,17 +42,12 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.eval.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request'
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-      # from NixOS/nix ci.yml, see https://github.com/NixOS/nix/commit/1c63dc254d
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - uses: Mic92/hestia@dfed9ced335d28978ba74e513939a10db1f71025 # v3.1.0
+      - uses: Mic92/hestia@3810628b712e04690a9b526954d6036ed3240410 # v3.2.0
         with:
-          read-only: ${{ github.event_name == 'pull_request' }}
           wait-manifest-version: ${{ needs.eval.outputs.manifest-version }}
       - name: Prefetch the derivation closure
-        if: github.event_name != 'pull_request'
         run: '"$HESTIA_BIN" prefetch ${{ matrix.installables }}'
       - name: Build
-        run: nix build -L ${{ github.event_name == 'pull_request' && format('.#checks.x86_64-linux.{0}', matrix.attr) || matrix.installables }}
+        run: nix build -L ${{ matrix.installables }}
